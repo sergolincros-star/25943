@@ -18,11 +18,10 @@ int main(int argc, char **argv) {
   if (listener == -1 || add_socket_flags(listener, O_NONBLOCK) == -1)
     return 1;
 
-  /* Нулевая ячейка для слушающего сокета, остальные для клиентов. */
   struct pollfd fds[MAX_CLIENTS + 1];
-  fds[0] = (struct pollfd){ listener, POLLIN, 0 };
+  fds[0] = (struct pollfd){listener, POLLIN, 0};
   for (int i = 1; i <= MAX_CLIENTS; i++)
-    fds[i] = (struct pollfd){ -1, POLLIN, 0 };
+    fds[i] = (struct pollfd){-1, POLLIN, 0};
 
   char buf[BUFFER_SIZE];
   for (;;) {
@@ -33,7 +32,6 @@ int main(int argc, char **argv) {
       return 1;
     }
 
-    /* Даже при POLLHUP в сокете ещё может оставаться текст. */
     for (int i = 1; i <= MAX_CLIENTS; i++) {
       if (fds[i].fd == -1 || fds[i].revents == 0)
         continue;

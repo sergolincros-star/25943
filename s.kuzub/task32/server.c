@@ -27,7 +27,6 @@ int main(int argc, char **argv) {
 
   const char *path = argc == 2 ? argv[1] : DEFAULT_SOCKET_PATH;
 
-  /* SIGIO остаётся ожидающим, если поступит до вызова sigwaitinfo. */
   sigset_t signals;
   sigemptyset(&signals);
   sigaddset(&signals, SIGIO);
@@ -46,7 +45,6 @@ int main(int argc, char **argv) {
 
   char buf[BUFFER_SIZE];
   for (;;) {
-    /* Один SIGIO может означать несколько событий. Читаем по порции с каждого сокета. */
     int activity;
     do {
       activity = 0;
