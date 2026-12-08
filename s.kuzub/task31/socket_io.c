@@ -35,7 +35,6 @@ int open_socket(const char *path, struct sockaddr_un *addr, socklen_t *len) {
   memset(addr, 0, sizeof(*addr));
   addr->sun_family = AF_UNIX;
   memcpy(addr->sun_path, path, path_len + 1);
-  /* Завершающий ноль в длину адреса Solaris не входит. */
   *len = (socklen_t)(offsetof(struct sockaddr_un, sun_path) + path_len);
 
   int fd = socket(AF_UNIX, SOCK_STREAM, 0);
@@ -51,7 +50,6 @@ int start_server(const char *path, int backlog) {
   if (fd == -1)
     return -1;
 
-  /* Даём серверу зарегистрировать удаление файла до обработки SIGINT/SIGTERM. */
   sigset_t old_mask;
   stop_action.sa_handler = stop_server;
   sigemptyset(&stop_action.sa_mask);
