@@ -1,5 +1,6 @@
 #include "socket_io.h"
 
+#include <errno.h>
 #include <signal.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -14,14 +15,25 @@ int main(int argc, char **argv) {
 
   struct sockaddr_un addr;
   socklen_t len;
-  int fd = open_socket(path, &addr, &len);
-  if (fd == -1)
-    return 1;
+  enum { CONNECT_ATTEMPTS = 11, CONNECT_PAUSE_US = 100000 };
+  int fd;
 
-  if (connect(fd, (struct sockaddr *)&addr, len) == -1) {
-    perror("connect");
+  for (int attempt = 1; ; attempt++) {
+    fd = open_socket(path, &addr, &len);
+    if (fd == -1)
+      return 1;
+    if (connect(fd, (struct sockaddr *)&addr, len) == 0)
+      break;
+
+    /* При запуске через & сервер может ещё не начать слушать. */
+    if (attempt == CONNECT_ATTEMPTS ||
+        (errno != ENOENT && errno != ECONNREFUSED)) {
+      perror("connect");
+      close(fd);
+      return 1;
+    }
     close(fd);
-    return 1;
+    usleep(CONNECT_PAUSE_US);
   }
   signal(SIGPIPE, SIG_IGN);
 
