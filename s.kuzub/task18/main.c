@@ -70,7 +70,7 @@ static void print_file(const char *path) {
   char date[32];
   strftime(date, sizeof(date), "%b %e %H:%M", localtime(&st.st_mtime));
 
-  /* PATH_MAX -- максимальная длина пути в системе (на Solaris 1024) */
+  /* максимальная длина пути в системе*/
   char name[PATH_MAX];
   base_name(path, name, sizeof(name));
 
@@ -89,8 +89,6 @@ static void print_dir(const char *dir) {
 
   struct dirent *e;
   while ((e = readdir(d)) != NULL) {
-    /* lstat нужен путь, а readdir даёт только имя: склеиваем
-       "каталог/имя". Если каталог уже кончается на '/', второй не ставим */
     char full[PATH_MAX];
     size_t n = strlen(dir);
     const char *sep = (n > 0 && dir[n - 1] == '/') ? "" : "/";
@@ -104,7 +102,6 @@ static void print_dir(const char *dir) {
   closedir(d);
 }
 
-/* Как ls -la: каталог -- его содержимое, остальное -- одна строка */
 static void list(const char *path) {
   struct stat st;
   if (lstat(path, &st) == 0 && S_ISDIR(st.st_mode))
@@ -114,13 +111,11 @@ static void list(const char *path) {
 }
 
 int main(int argc, char *argv[]) {
-  /* Без аргументов ls -la показывает текущий каталог */
   if (argc < 2) {
     list(".");
     return 0;
   }
   for (int i = 1; i < argc; i++) {
-    /* Несколько аргументов: как ls, подписываем, чей это список */
     if (argc > 2)
       printf("%s%s:\n", i > 1 ? "\n" : "", argv[i]);
     list(argv[i]);
